@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Orchard tree tagging</title>
+<title>果园树木定位</title>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: practical field tool, calm and outdoorsy, big thumbs-first controls.
@@ -18,7 +18,7 @@
 --band:light-dark(#1f6b35,#123d20);--sun:#f2c230;--warn:light-dark(#9a3b12,#f09a6c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,"PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
 header{background:var(--band);color:#f3f8ef;padding:22px max(5vw,16px) 70px}
 header h1{font-size:clamp(28px,6vw,44px);line-height:1.05;margin:0;font-weight:800;text-wrap:balance}
 header p{margin:6px 0 0;opacity:.85;max-width:60ch}
@@ -68,70 +68,70 @@ td .mini{min-height:36px;padding:4px 10px;font-size:14px}
 </head>
 <body>
 <header>
-  <h1>Tree tagging</h1>
-  <p>Stand next to a tree, let the GPS settle, pick the variety, then save. Tree numbers are optional. When you're done, send your list to the farm owner.</p>
+  <h1>果树定位标记</h1>
+  <p>站在树旁，等 GPS 稳定后选择品种，然后保存。树号可以不填。完成后，把你的清单发给园主。</p>
   <span class="count" id="count">0 trees tagged</span>
 </header>
 <main>
   <section class="card" aria-labelledby="capH">
-    <h2 id="capH">Tag a tree</h2>
-    <label for="who">Your name</label>
-    <input id="who" autocomplete="name" placeholder="So we know who tagged what">
+    <h2 id="capH">标记一棵树</h2>
+    <label for="who">你的名字</label>
+    <input id="who" autocomplete="name" placeholder="让我们知道是谁标记的">
     <div class="loc" id="loc" style="margin-top:14px">
-      <div id="locMain"><b>No location yet</b></div>
-      <div class="acc" id="locAcc">Tap “Start GPS” and allow location when asked.</div>
+      <div id="locMain"><b>还没有位置</b></div>
+      <div class="acc" id="locAcc">点击“开启 GPS”，并在提示时允许使用位置。</div>
       <div class="row" style="margin-top:10px">
-        <button id="gpsBtn" type="button">Start GPS</button>
+        <button id="gpsBtn" type="button">开启 GPS</button>
         <span class="help" id="best"></span>
       </div>
     </div>
     <details>
-      <summary>GPS not working? Paste coordinates instead</summary>
-      <input id="paste" autocomplete="off" placeholder="5.2950, 100.2010  or a Google Maps link" aria-label="Paste coordinates" style="margin-top:6px">
-      <p class="help">Check that location is on for your browser in phone settings. Or in Google Maps, press and hold the blue dot, tap the coordinates at the top to copy, and paste them here.</p>
+      <summary>GPS 不能用？改为粘贴坐标</summary>
+      <input id="paste" autocomplete="off" placeholder="5.2950, 100.2010 或 Google 地图链接" aria-label="粘贴坐标" style="margin-top:6px">
+      <p class="help">请在手机设置中确认浏览器已开启定位。或者在 Google 地图中长按蓝点，点顶部的坐标复制，然后粘贴到这里。</p>
     </details>
-    <label for="tag">Tree number or name (optional)</label>
-    <input id="tag" autocomplete="off" placeholder="Leave empty to number it later">
-    <label>Variety</label>
+    <label for="tag">树号或名称（可不填）</label>
+    <input id="tag" autocomplete="off" placeholder="留空，之后再统一编号">
+    <label>品种</label>
     <div class="chips" id="chips"></div>
-    <input id="variety" autocomplete="off" placeholder="Type a variety" style="margin-top:8px" aria-label="Variety">
-    <label for="lot">Lot (optional)</label>
-    <input id="lot" autocomplete="off" placeholder="e.g. 590">
-    <label for="notes">Notes (optional)</label>
-    <textarea id="notes" placeholder="Age, health, fruiting, anything useful"></textarea>
-    <button class="go" id="save" type="button" disabled>Save tree</button>
+    <input id="variety" autocomplete="off" placeholder="输入其他品种" style="margin-top:8px" aria-label="品种">
+    <label for="lot">地段号（可不填）</label>
+    <input id="lot" autocomplete="off" placeholder="例如 590">
+    <label for="notes">备注（可不填）</label>
+    <textarea id="notes" placeholder="树龄、健康、结果情况等"></textarea>
+    <button class="go" id="save" type="button" disabled>保存这棵树</button>
     <div class="msg" id="msg" role="status"></div>
   </section>
 
   <section class="card" aria-labelledby="mapH">
-    <h2 id="mapH">Tagged trees</h2>
-    <div class="fig" id="fig"><svg id="map" role="img" aria-label="Dot map of tagged trees"></svg></div>
+    <h2 id="mapH">已标记的树</h2>
+    <div class="fig" id="fig"><svg id="map" role="img" aria-label="已标记树木的点位图"></svg></div>
     <div class="legend" id="legend"></div>
-    <p class="help">Dots are placed by GPS position, north at the top. The list is saved on this phone, so keep using the same browser.</p>
+    <p class="help">圆点按 GPS 位置排列，上方为北。清单保存在这部手机里，请一直使用同一个浏览器。</p>
   </section>
 
   <section class="card wide" aria-labelledby="sendH">
-    <h2 id="sendH">Send or combine lists</h2>
-    <p class="help" style="margin-top:0">Helpers: tap “Send my list” and share it to the farm owner on WhatsApp or email. Farm owner: tap “Add a helper's file” to merge their trees into your list.</p>
+    <h2 id="sendH">发送或合并清单</h2>
+    <p class="help" style="margin-top:0">帮手：点击“发送我的清单”，通过 WhatsApp 或电邮发给园主。园主：点击“加入帮手的文件”，把他们的树合并到你的清单里。</p>
     <div class="tools" style="margin-top:12px">
-      <button id="share" type="button">Send my list</button>
-      <button id="dlCsv" type="button">Download CSV</button>
-      <button id="dlKml" type="button">Download KML</button>
-      <button id="cpCsv" type="button">Copy CSV</button>
-      <button id="autoNum" type="button">Number unnamed trees</button>
-      <label class="btnlike" for="imp" style="margin:0">Add a helper's file</label>
+      <button id="share" type="button">发送我的清单</button>
+      <button id="dlCsv" type="button">下载 CSV</button>
+      <button id="dlKml" type="button">下载 KML</button>
+      <button id="cpCsv" type="button">复制 CSV</button>
+      <button id="autoNum" type="button">给未编号的树编号</button>
+      <label class="btnlike" for="imp" style="margin:0">加入帮手的文件</label>
       <input id="imp" type="file" accept=".csv,.kml,text/csv,application/vnd.google-earth.kml+xml,text/xml" multiple hidden>
     </div>
     <div class="msg" id="msg2" role="status"></div>
   </section>
 
   <section class="card wide" aria-labelledby="listH">
-    <h2 id="listH">All trees</h2>
+    <h2 id="listH">全部树木</h2>
     <div class="tools">
-      <input id="q" placeholder="Search number, variety, lot, notes, name" aria-label="Search trees">
+      <input id="q" placeholder="搜索树号、品种、地段、备注、名字" aria-label="搜索">
     </div>
-    <div class="scroll"><table class="stack"><thead><tr><th>Tree</th><th>Variety</th><th>Lot</th><th>Latitude</th><th>Longitude</th><th>Accuracy</th><th>Added</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
-    <div id="empty" class="empty">No trees yet. Tag the first one above.</div>
+    <div class="scroll"><table class="stack"><thead><tr><th>树号</th><th>品种</th><th>地段</th><th>纬度</th><th>经度</th><th>精度</th><th>时间</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div id="empty" class="empty">还没有树。在上面标记第一棵吧。</div>
   </section>
 </main>
 
@@ -139,9 +139,10 @@ td .mini{min-height:36px;padding:4px 10px;font-size:14px}
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const VARS=['Durian Musang King','Durian Black Thorn','Durian D24','Durian (other)','Mangosteen','Rambutan','Dokong','Cempedak','Other'];
+const VARS=['榴莲 猫山王','榴莲 黑刺','榴莲 D24','榴莲（其他）','山竹','红毛丹','龙功果','尖不辣','其他'];
+const VARS_EN=['Durian Musang King','Durian Black Thorn','Durian D24','Durian (other)','Mangosteen','Rambutan','Dokong','Cempedak','Other'];
 const COLS=['#d99a00','#6b3fa0','#2f8f4e','#b5651d','#a3245a','#d0342c','#2c7fb8','#7a8b1e','#6b7b70'];
-const colOf=v=>{const i=VARS.indexOf(v);return i>=0?COLS[i]:COLS[COLS.length-1]};
+const colOf=v=>{let i=VARS.indexOf(v);if(i<0)i=VARS_EN.indexOf(v);return i>=0?COLS[i]:COLS[COLS.length-1]};
 const LS='treeTagGps.v1';
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let trees=new Map(store.get(LS,[]).map(t=>[t.id,t]));
@@ -153,36 +154,36 @@ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}
 
 /* variety chips */
 $('chips').innerHTML=VARS.map(v=>`<button type="button" aria-pressed="false" data-v="${esc(v)}">${esc(v)}</button>`).join('');
-$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('variety').value=b.dataset.v==='Other'?'':b.dataset.v;markChips();if(b.dataset.v==='Other')$('variety').focus()});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('variety').value=b.dataset.v==='其他'?'':b.dataset.v;markChips();if(b.dataset.v==='其他')$('variety').focus()});
 $('variety').addEventListener('input',markChips);
 function markChips(){const v=$('variety').value.trim();for(const b of $('chips').children)b.setAttribute('aria-pressed',String(b.dataset.v===v))}
 $('variety').value=store.get('treeTagLastVariety','');markChips();
 
 /* GPS: keep the most accurate reading since the last save */
 function showFix(){
-  if(!fix){$('locMain').innerHTML='<b>No location yet</b>';$('save').disabled=true;$('best').textContent='';return}
+  if(!fix){$('locMain').innerHTML='<b>还没有位置</b>';$('save').disabled=true;$('best').textContent='';return}
   $('locMain').innerHTML=`<b>${fix.lat.toFixed(6)}, ${fix.lng.toFixed(6)}</b>`;
   const a=fix.acc;
   $('locAcc').className='acc '+(a==null?'':a<=6?'good':'bad');
-  $('locAcc').textContent=fix.src==='gps'?(a<=6?`Accurate to about ${Math.round(a)} m. Good to save.`:`Accurate to about ${Math.round(a)} m. Stand still a few seconds, it will improve.`):'Pasted coordinates';
+  $('locAcc').textContent=fix.src==='gps'?(a<=6?`精度约 ${Math.round(a)} 米，可以保存。`:`精度约 ${Math.round(a)} 米。请站着别动几秒，会更准。`):'已粘贴的坐标';
   $('save').disabled=false;
 }
 function startGps(){
   if(!('geolocation' in navigator)){gpsFail({code:0});return}
-  $('locAcc').className='acc';$('locAcc').textContent='Finding you… keep the phone still.';
+  $('locAcc').className='acc';$('locAcc').textContent='正在定位……请保持手机不动。';
   if(watch!=null)navigator.geolocation.clearWatch(watch);
   watch=navigator.geolocation.watchPosition(p=>{
     const c={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy,src:'gps',t:Date.now()};
     if(!best||c.acc<=best.acc||Date.now()-best.t>60000)best=c;
     fix=best;showFix();
-    $('best').textContent=`Live ${Math.round(c.acc)} m`;
-    $('gpsBtn').textContent='GPS on';
+    $('best').textContent=`实时 ${Math.round(c.acc)} 米`;
+    $('gpsBtn').textContent='GPS 已开启';
   },gpsFail,{enableHighAccuracy:true,maximumAge:0,timeout:30000});
 }
 function gpsFail(e){
   $('locAcc').className='acc bad';
-  $('locAcc').textContent=e&&e.code===1?'Location was blocked. Allow location for this site in your browser settings, then tap Start GPS again.':e&&e.code===3?'Still searching for GPS. Move away from heavy cover, or tap Start GPS again.':'Could not get GPS on this phone. Paste coordinates instead.';
-  $('gpsBtn').textContent='Start GPS';
+  $('locAcc').textContent=e&&e.code===1?'定位被拒绝。请在浏览器设置中允许本网站使用位置，然后再点“开启 GPS”。':e&&e.code===3?'仍在搜索 GPS。请离开茂密树荫，或再点一次“开启 GPS”。':'这部手机无法取得 GPS，请改为粘贴坐标。';
+  $('gpsBtn').textContent='开启 GPS';
 }
 $('gpsBtn').addEventListener('click',startGps);
 function parseCoords(t){
@@ -194,7 +195,7 @@ function parseCoords(t){
 $('paste').addEventListener('input',()=>{
   const c=parseCoords($('paste').value);
   if(c){fix={...c,acc:null,src:'pasted'};showFix()}
-  else if($('paste').value.trim()){fix=null;showFix();$('locAcc').className='acc bad';$('locAcc').textContent='Could not read those coordinates. They should look like 5.2950, 100.2010.'}
+  else if($('paste').value.trim()){fix=null;showFix();$('locAcc').className='acc bad';$('locAcc').textContent='看不懂这个坐标，格式应像 5.2950, 100.2010。'}
 });
 
 /* save */
@@ -202,16 +203,16 @@ const say=(el,t,bad)=>{$(el).textContent=t;$(el).className='msg '+(bad?'bad':'go
 $('save').addEventListener('click',()=>{
   if(!fix)return;
   const tag=$('tag').value.trim(),variety=$('variety').value.trim(),who=$('who').value.trim();
-  if(tag)for(const t of trees.values())if(t.id!==editing&&t.tag.toLowerCase()===tag.toLowerCase()){say('msg',`“${tag}” is already used${t.who?' by '+t.who:''}. Pick another number.`,true);return}
+  if(tag)for(const t of trees.values())if(t.id!==editing&&t.tag.toLowerCase()===tag.toLowerCase()){say('msg',`“${tag}”已被${t.who?' '+t.who+' ':''}使用，请换一个号码。`,true);return}
   const old=editing?trees.get(editing):null;
   const id=old?old.id:('t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
   trees.set(id,{id,tag,variety,lot:$('lot').value.trim(),notes:$('notes').value.trim(),lat:+fix.lat.toFixed(7),lng:+fix.lng.toFixed(7),acc:fix.acc==null?null:Math.round(fix.acc*10)/10,src:fix.src,at:old?old.at:Date.now(),who:old?old.who:who});
   persist();store.set('treeTagLastVariety',variety);store.set('treeTagWho',who);
-  say('msg',`Saved ${tag||'an unnamed tree'}. Walk to the next tree.`);
+  say('msg',`已保存${tag?' '+tag:'一棵未编号的树'}。请走到下一棵树。`);
   const m=tag.match(/^(.*?)(\d+)$/);
-  editing=null;$('save').textContent='Save tree';$('tag').value=old?'':(m?m[1]+String(+m[2]+1).padStart(m[2].length,'0'):'');$('notes').value='';$('paste').value='';
+  editing=null;$('save').textContent='保存这棵树';$('tag').value=old?'':(m?m[1]+String(+m[2]+1).padStart(m[2].length,'0'):'');$('notes').value='';$('paste').value='';
   best=null;fix=null;showFix();
-  if(watch!=null){$('locAcc').className='acc';$('locAcc').textContent='Waiting for a fresh reading at the next tree…'}
+  if(watch!=null){$('locAcc').className='acc';$('locAcc').textContent='等待下一棵树的新定位……'}
   render();
 });
 
@@ -221,21 +222,21 @@ $('rows').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const t=trees.get(b.dataset.id);if(!t)return;
   if(b.dataset.a==='edit'){
     editing=t.id;$('tag').value=t.tag;$('variety').value=t.variety;markChips();$('lot').value=t.lot||'';$('notes').value=t.notes||'';
-    fix={lat:t.lat,lng:t.lng,acc:t.acc,src:t.src};showFix();$('save').textContent='Update '+(t.tag||'tree');$('tag').scrollIntoView({behavior:'smooth',block:'center'});
+    fix={lat:t.lat,lng:t.lng,acc:t.acc,src:t.src};showFix();$('save').textContent='更新 '+(t.tag||'这棵树');$('tag').scrollIntoView({behavior:'smooth',block:'center'});
   }else if(b.dataset.a==='del'){
-    if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap to confirm';setTimeout(()=>{b.dataset.sure='';b.textContent='Delete'},4000);return}
+    if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='再点确认';setTimeout(()=>{b.dataset.sure='';b.textContent='删除'},4000);return}
     trees.delete(t.id);persist();render();
   }
 });
 const list=()=>[...trees.values()].sort((a,b)=>b.at-a.at);
-function fmtAt(ms){const d=new Date(ms);return d.toLocaleDateString(undefined,{day:'numeric',month:'short'})+' '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})}
+function fmtAt(ms){const d=new Date(ms);return d.toLocaleDateString('zh-CN',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})}
 function render(){
   const all=list(),q=$('q').value.trim().toLowerCase();
   const show=q?all.filter(t=>[t.tag,t.variety,t.lot,t.notes,t.who].join(' ').toLowerCase().includes(q)):all;
-  $('count').textContent=`${all.length} tree${all.length===1?'':'s'} tagged`;
-  $('empty').hidden=show.length>0;$('empty').textContent=all.length?'No trees match that search.':'No trees yet. Tag the first one above.';
-  $('rows').innerHTML=show.map(t=>`<tr><td><b>${t.tag?esc(t.tag):'<span class="help">No number yet</span>'}</b>${t.notes?`<div class="help">${esc(t.notes)}</div>`:''}</td><td><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${colOf(t.variety)};margin-right:6px"></i>${esc(t.variety||'—')}</td><td>${esc(t.lot||'')}</td><td class="n">${esc(Number(t.lat).toFixed(6))}</td><td class="n">${esc(Number(t.lng).toFixed(6))}</td><td class="n">${t.acc==null||t.acc===''?esc(t.src||'—'):esc(Math.round(t.acc))+' m'}</td><td>${esc(fmtAt(t.at))}${t.who?`<div class="help">${esc(t.who)}</div>`:''}</td><td><div class="row"><button class="mini" data-a="edit" data-id="${esc(t.id)}">Edit</button><button class="mini" data-a="del" data-id="${esc(t.id)}">Delete</button></div></td></tr>`).join('');
-  const used=[...new Set(all.map(t=>t.variety||'Other'))];
+  $('count').textContent=`已标记 ${all.length} 棵树`;
+  $('empty').hidden=show.length>0;$('empty').textContent=all.length?'没有符合搜索的树。':'还没有树。在上面标记第一棵吧。';
+  $('rows').innerHTML=show.map(t=>`<tr><td><b>${t.tag?esc(t.tag):'<span class="help">未编号</span>'}</b>${t.notes?`<div class="help">${esc(t.notes)}</div>`:''}</td><td><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${colOf(t.variety)};margin-right:6px"></i>${esc(t.variety||'—')}</td><td>${esc(t.lot||'')}</td><td class="n">${esc(Number(t.lat).toFixed(6))}</td><td class="n">${esc(Number(t.lng).toFixed(6))}</td><td class="n">${t.acc==null||t.acc===''?esc(t.src||'—'):esc(Math.round(t.acc))+' 米'}</td><td>${esc(fmtAt(t.at))}${t.who?`<div class="help">${esc(t.who)}</div>`:''}</td><td><div class="row"><button class="mini" data-a="edit" data-id="${esc(t.id)}">编辑</button><button class="mini" data-a="del" data-id="${esc(t.id)}">删除</button></div></td></tr>`).join('');
+  const used=[...new Set(all.map(t=>t.variety||'其他'))];
   $('legend').innerHTML=used.map(v=>`<span><i style="background:${colOf(v)}"></i>${esc(v)}</span>`).join('');
   draw();
 }
@@ -244,7 +245,7 @@ function render(){
 const svg=$('map');
 function draw(){
   const W=svg.clientWidth,H=svg.clientHeight,pts=list();
-  if(!pts.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".5" font-size="15">Tagged trees appear here</text>`;return}
+  if(!pts.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".5" font-size="15">标记的树会显示在这里</text>`;return}
   let a0=Math.min(...pts.map(p=>p.lat)),a1=Math.max(...pts.map(p=>p.lat)),o0=Math.min(...pts.map(p=>p.lng)),o1=Math.max(...pts.map(p=>p.lng));
   const k=Math.cos((a0+a1)/2*Math.PI/180),minSpan=0.0003;
   let spanX=(o1-o0)*k,spanY=a1-a0;
@@ -253,9 +254,9 @@ function draw(){
   const pad=44,s=Math.min((W-2*pad)/spanX,(H-2*pad)/spanY),ox=(W-spanX*s)/2,oy=(H-spanY*s)/2;
   const X=g=>ox+(g-o0)*k*s,Y=l=>oy+(a1-l)*s,m=s/111320;
   const bar=[10,20,50,100,200,500,1000].find(v=>v*m>50)||1000,showLab=W>520&&pts.length<=120;
-  svg.innerHTML=`<line x1="${W-24}" y1="16" x2="${W-24}" y2="40" stroke="currentColor" stroke-width="2" opacity=".35"/><text x="${W-24}" y="58" text-anchor="middle" font-size="13" fill="currentColor" opacity=".6">N</text>`+
-   `<g fill="currentColor" opacity=".6" font-size="13"><line x1="16" y1="${H-16}" x2="${16+bar*m}" y2="${H-16}" stroke="currentColor" stroke-width="2"/><text x="16" y="${H-22}">${bar} m</text></g>`+
-   pts.map(p=>`<g><circle cx="${X(p.lng).toFixed(1)}" cy="${Y(p.lat).toFixed(1)}" r="7" fill="${colOf(p.variety)}" stroke="#fff" stroke-width="1.5"><title>${esc(p.tag||'Unnamed')} ${esc(p.variety)}</title></circle>${showLab?`<text x="${(X(p.lng)+10).toFixed(1)}" y="${(Y(p.lat)+4).toFixed(1)}" font-size="13" fill="currentColor">${esc(p.tag)}</text>`:''}</g>`).join('');
+  svg.innerHTML=`<line x1="${W-24}" y1="16" x2="${W-24}" y2="40" stroke="currentColor" stroke-width="2" opacity=".35"/><text x="${W-24}" y="58" text-anchor="middle" font-size="13" fill="currentColor" opacity=".6">北</text>`+
+   `<g fill="currentColor" opacity=".6" font-size="13"><line x1="16" y1="${H-16}" x2="${16+bar*m}" y2="${H-16}" stroke="currentColor" stroke-width="2"/><text x="16" y="${H-22}">${bar} 米</text></g>`+
+   pts.map(p=>`<g><circle cx="${X(p.lng).toFixed(1)}" cy="${Y(p.lat).toFixed(1)}" r="7" fill="${colOf(p.variety)}" stroke="#fff" stroke-width="1.5"><title>${esc(p.tag||'未编号')} ${esc(p.variety)}</title></circle>${showLab?`<text x="${(X(p.lng)+10).toFixed(1)}" y="${(Y(p.lat)+4).toFixed(1)}" font-size="13" fill="currentColor">${esc(p.tag)}</text>`:''}</g>`).join('');
 }
 const mapRO=new ResizeObserver(draw);mapRO.observe(svg);
 
@@ -264,30 +265,30 @@ const HEAD=['id','tree','variety','lot','latitude','longitude','accuracy_m','sou
 function csv(){const q=v=>{v=String(v??'');return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   return '﻿'+[HEAD.join(',')].concat(list().map(t=>[t.id,t.tag,t.variety,t.lot,t.lat,t.lng,t.acc??'',t.src,t.notes,t.who,new Date(t.at).toISOString()].map(q).join(','))).join('\r\n')}
 function kml(){const x=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>Tagged trees</name>\n`+list().map(t=>`<Placemark><name>${x(t.tag||'Unnamed tree')}</name><description>${x([t.variety,t.lot?'Lot '+t.lot:'',t.notes,t.who?'Tagged by '+t.who:''].filter(Boolean).join(' | '))}</description><Point><coordinates>${t.lng},${t.lat},0</coordinates></Point></Placemark>`).join('\n')+`\n</Document></kml>`}
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>已标记的树</name>\n`+list().map(t=>`<Placemark><name>${x(t.tag||'未编号的树')}</name><description>${x([t.variety,t.lot?'地段 '+t.lot:'',t.notes,t.who?'标记人 '+t.who:''].filter(Boolean).join(' | '))}</description><Point><coordinates>${t.lng},${t.lat},0</coordinates></Point></Placemark>`).join('\n')+`\n</Document></kml>`}
 const stamp=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fname=ext=>{const w=$('who').value.trim().replace(/[^\w-]+/g,'-').replace(/^-|-$/g,'');return `trees-${w?w+'-':''}${stamp()}.${ext}`};
 function dl(name,text,type){const u=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
 $('dlCsv').addEventListener('click',()=>dl(fname('csv'),csv(),'text/csv'));
 $('dlKml').addEventListener('click',()=>dl(fname('kml'),kml(),'application/vnd.google-earth.kml+xml'));
-$('cpCsv').addEventListener('click',async e=>{const b=e.currentTarget,o=b.textContent;try{await navigator.clipboard.writeText(csv().slice(1));b.textContent='Copied'}catch(err){b.textContent='Copy blocked'}setTimeout(()=>b.textContent=o,1800)});
+$('cpCsv').addEventListener('click',async e=>{const b=e.currentTarget,o=b.textContent;try{await navigator.clipboard.writeText(csv().slice(1));b.textContent='已复制'}catch(err){b.textContent='无法复制'}setTimeout(()=>b.textContent=o,1800)});
 $('share').addEventListener('click',async()=>{
-  if(!trees.size){say('msg2','There are no trees to send yet.',true);return}
+  if(!trees.size){say('msg2','还没有可以发送的树。',true);return}
   const f=new File([csv()],fname('csv'),{type:'text/csv'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){
-    try{await navigator.share({files:[f],title:'Tagged trees',text:`${trees.size} tagged trees`});say('msg2','Shared.')}catch(e){if(e.name!=='AbortError')say('msg2','Sharing failed. Use Download CSV and attach the file instead.',true)}
-  }else{dl(f.name,csv(),'text/csv');say('msg2','This browser cannot share files, so the CSV was downloaded. Attach it to a WhatsApp message or email.')}
+    try{await navigator.share({files:[f],title:'已标记的树',text:`共 ${trees.size} 棵树`});say('msg2','已分享。')}catch(e){if(e.name!=='AbortError')say('msg2','分享失败。请用“下载 CSV”，再把文件附上发送。',true)}
+  }else{dl(f.name,csv(),'text/csv');say('msg2','这个浏览器不能直接分享文件，已改为下载 CSV。请把它附在 WhatsApp 或电邮里发送。')}
 });
 
 /* auto-number unnamed trees, oldest first, continuing after the highest T- number */
 $('autoNum').addEventListener('click',e=>{
   const b=e.currentTarget,un=[...trees.values()].filter(t=>!t.tag).sort((a,c)=>a.at-c.at);
-  if(!un.length){say('msg2','Every tree already has a number.');return}
-  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent=`Number ${un.length} tree${un.length>1?'s':''}?`;setTimeout(()=>{b.dataset.sure='';b.textContent='Number unnamed trees'},4000);return}
-  b.dataset.sure='';b.textContent='Number unnamed trees';
+  if(!un.length){say('msg2','每棵树都已经有编号了。');return}
+  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent=`给 ${un.length} 棵树编号？`;setTimeout(()=>{b.dataset.sure='';b.textContent='给未编号的树编号'},4000);return}
+  b.dataset.sure='';b.textContent='给未编号的树编号';
   let n=0;for(const t of trees.values()){const m=/^T-(\d+)$/i.exec(t.tag||'');if(m)n=Math.max(n,+m[1])}
   const first=n+1;for(const t of un)t.tag='T-'+String(++n).padStart(3,'0');
-  persist();render();say('msg2',`Numbered ${un.length} tree${un.length>1?'s':''} as T-${String(first).padStart(3,'0')} to T-${String(n).padStart(3,'0')}.`);
+  persist();render();say('msg2',`已给 ${un.length} 棵树编号：T-${String(first).padStart(3,'0')} 至 T-${String(n).padStart(3,'0')}。`);
 });
 
 /* import */
@@ -321,10 +322,10 @@ $('imp').addEventListener('change',async e=>{
     }
   }
   e.target.value='';persist();render();
-  say('msg2',`Added ${added} tree${added===1?'':'s'}${skipped?`, skipped ${skipped} already in your list or unreadable`:''}.`);
+  say('msg2',`已加入 ${added} 棵树${skipped?`，跳过 ${skipped} 棵（已在清单中或无法读取）`:''}。`);
   const tags={};for(const t of trees.values()){if(!t.tag)continue;const k=t.tag.toLowerCase();tags[k]=(tags[k]||0)+1}
   const dup=Object.keys(tags).filter(k=>tags[k]>1);
-  if(dup.length)say('msg2',$('msg2').textContent+` Note: ${dup.length} tree number${dup.length>1?'s are':' is'} used twice (${dup.slice(0,5).join(', ')}). Edit one of each.`,true);
+  if(dup.length)say('msg2',$('msg2').textContent+` 注意：有 ${dup.length} 个树号重复（${dup.slice(0,5).join('、')}），请修改其中一个。`,true);
 });
 
 render();

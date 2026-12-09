@@ -1,4 +1,4 @@
-# Tree tagging
+# 果树定位标记 (Tree tagging)
 
 A phone page for tagging orchard trees with GPS. Open it at https://shingtan96.github.io/tree-tagging/
 
