@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Orchard tree tagging</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: practical field tool, calm and outdoorsy, big thumbs-first controls.
+   IDEA: a surveyor's tree tag: a numbered tag nailed to a trunk, plus a field notebook.
+   PICTURE: the capture card is the picture; below it a live dot map of tagged trees.
+   COLOUR and TYPE: leaf green ground band, durian yellow accent, Figtree throughout.
+   LAYOUT: one column on phones; capture and map side by side above 900px. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f8f3,#0f1a12);--card:light-dark(#fff,#16241a);--ink:light-dark(#14261a,#e6efe6);
+--mute:light-dark(#566a5b,#9db3a2);--line:light-dark(#d9e3d6,#2a3d2f);--leaf:light-dark(#1f6b35,#5fbf78);
+--band:light-dark(#1f6b35,#123d20);--sun:#f2c230;--warn:light-dark(#9a3b12,#f09a6c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--band);color:#f3f8ef;padding:22px max(5vw,16px) 70px}
+header h1{font-size:clamp(28px,6vw,44px);line-height:1.05;margin:0;font-weight:800;text-wrap:balance}
+header p{margin:6px 0 0;opacity:.85;max-width:60ch}
+.count{display:inline-block;margin-top:12px;background:var(--sun);color:#2b2100;font-weight:800;border-radius:999px;padding:4px 14px}
+main{max-width:1240px;margin:-52px auto 0;padding:0 max(4vw,12px) 48px;display:grid;gap:18px}
+@media(min-width:900px){main{grid-template-columns:minmax(0,440px) minmax(0,1fr)}.wide{grid-column:1/-1}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 6px 24px #0b20101a}
+h2{font-size:20px;margin:0 0 12px;font-weight:800}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+input,textarea,select{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+textarea{min-height:64px;resize:vertical}
+input:focus-visible,textarea:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:1px}
+button{font:inherit;font-weight:700;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;cursor:pointer}
+button.go{background:var(--leaf);color:#fff;border-color:transparent;width:100%;font-size:18px;min-height:54px;margin-top:16px}
+button.go:disabled{opacity:.5;cursor:not-allowed}
+.loc{border-radius:12px;padding:12px;background:var(--bg);border:1px dashed var(--line)}
+.loc b{font-size:18px;font-variant-numeric:tabular-nums}
+.loc .acc{font-size:14px;color:var(--mute)}
+.good{color:var(--leaf)}.bad{color:var(--warn)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:38px;padding:4px 12px;border-radius:999px;font-weight:600;font-size:14px}
+.chips button[aria-pressed=true]{background:var(--sun);color:#2b2100;border-color:transparent}
+.help{font-size:14px;color:var(--mute);margin:6px 0 0}
+details{margin-top:10px}summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--leaf);min-height:32px}
+.msg{min-height:24px;font-weight:600;margin-top:10px}
+.fig{position:relative;min-height:340px;border-radius:12px;background:var(--bg);border:1px solid var(--line);overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin-top:10px;color:var(--mute)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+td .mini{min-height:36px;padding:4px 10px;font-size:14px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.tools input{flex:1 1 180px;width:auto}
+.empty{color:var(--mute);padding:20px 4px}
+.banner{background:light-dark(#fff4d6,#3a2f08);border:1px solid var(--sun);border-radius:12px;padding:10px 14px;font-size:15px}
+.pend{font-size:13px;color:var(--warn);font-weight:600}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}.stack td:empty{display:none}td.n{text-align:start}}
+@media(prefers-reduced-motion:no-preference){.flash{animation:fl .9s ease}@keyframes fl{from{background:var(--sun)}}}
+.btnlike{display:inline-flex;align-items:center;font-weight:700;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;cursor:pointer;font-size:16px}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll(".stack td:not([data-l])")){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest("table").rows[0].cells[i]?.textContent||""}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <h1>Tree tagging</h1>
+  <p>Stand next to a tree, let the GPS settle, give it a number and variety, then save. When you're done, send your list to the farm owner.</p>
+  <span class="count" id="count">0 trees tagged</span>
+</header>
+<main>
+  <section class="card" aria-labelledby="capH">
+    <h2 id="capH">Tag a tree</h2>
+    <label for="who">Your name</label>
+    <input id="who" autocomplete="name" placeholder="So we know who tagged what">
+    <div class="loc" id="loc" style="margin-top:14px">
+      <div id="locMain"><b>No location yet</b></div>
+      <div class="acc" id="locAcc">Tap “Start GPS” and allow location when asked.</div>
+      <div class="row" style="margin-top:10px">
+        <button id="gpsBtn" type="button">Start GPS</button>
+        <span class="help" id="best"></span>
+      </div>
+    </div>
+    <details>
+      <summary>GPS not working? Paste coordinates instead</summary>
+      <input id="paste" autocomplete="off" placeholder="5.2950, 100.2010  or a Google Maps link" aria-label="Paste coordinates" style="margin-top:6px">
+      <p class="help">Check that location is on for your browser in phone settings. Or in Google Maps, press and hold the blue dot, tap the coordinates at the top to copy, and paste them here.</p>
+    </details>
+    <label for="tag">Tree number or name</label>
+    <input id="tag" autocomplete="off" placeholder="e.g. A-12">
+    <label>Variety</label>
+    <div class="chips" id="chips"></div>
+    <input id="variety" autocomplete="off" placeholder="Type a variety" style="margin-top:8px" aria-label="Variety">
+    <label for="lot">Lot (optional)</label>
+    <input id="lot" autocomplete="off" placeholder="e.g. 590">
+    <label for="notes">Notes (optional)</label>
+    <textarea id="notes" placeholder="Age, health, fruiting, anything useful"></textarea>
+    <button class="go" id="save" type="button" disabled>Save tree</button>
+    <div class="msg" id="msg" role="status"></div>
+  </section>
+
+  <section class="card" aria-labelledby="mapH">
+    <h2 id="mapH">Tagged trees</h2>
+    <div class="fig" id="fig"><svg id="map" role="img" aria-label="Dot map of tagged trees"></svg></div>
+    <div class="legend" id="legend"></div>
+    <p class="help">Dots are placed by GPS position, north at the top. The list is saved on this phone, so keep using the same browser.</p>
+  </section>
+
+  <section class="card wide" aria-labelledby="sendH">
+    <h2 id="sendH">Send or combine lists</h2>
+    <p class="help" style="margin-top:0">Helpers: tap “Send my list” and share it to the farm owner on WhatsApp or email. Farm owner: tap “Add a helper's file” to merge their trees into your list.</p>
+    <div class="tools" style="margin-top:12px">
+      <button id="share" type="button">Send my list</button>
+      <button id="dlCsv" type="button">Download CSV</button>
+      <button id="dlKml" type="button">Download KML</button>
+      <button id="cpCsv" type="button">Copy CSV</button>
+      <label class="btnlike" for="imp" style="margin:0">Add a helper's file</label>
+      <input id="imp" type="file" accept=".csv,.kml,text/csv,application/vnd.google-earth.kml+xml,text/xml" multiple hidden>
+    </div>
+    <div class="msg" id="msg2" role="status"></div>
+  </section>
+
+  <section class="card wide" aria-labelledby="listH">
+    <h2 id="listH">All trees</h2>
+    <div class="tools">
+      <input id="q" placeholder="Search number, variety, lot, notes, name" aria-label="Search trees">
+    </div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Tree</th><th>Variety</th><th>Lot</th><th>Latitude</th><th>Longitude</th><th>Accuracy</th><th>Added</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div id="empty" class="empty">No trees yet. Tag the first one above.</div>
+  </section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VARS=['Durian Musang King','Durian Black Thorn','Durian D24','Durian (other)','Mangosteen','Rambutan','Dokong','Cempedak','Other'];
+const COLS=['#d99a00','#6b3fa0','#2f8f4e','#b5651d','#a3245a','#d0342c','#2c7fb8','#7a8b1e','#6b7b70'];
+const colOf=v=>{const i=VARS.indexOf(v);return i>=0?COLS[i]:COLS[COLS.length-1]};
+const LS='treeTagGps.v1';
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let trees=new Map(store.get(LS,[]).map(t=>[t.id,t]));
+let fix=null,best=null,editing=null,watch=null;
+const persist=()=>store.set(LS,[...trees.values()]);
+$('who').value=store.get('treeTagWho','');
+$('who').addEventListener('change',()=>store.set('treeTagWho',$('who').value.trim()));
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+
+/* variety chips */
+$('chips').innerHTML=VARS.map(v=>`<button type="button" aria-pressed="false" data-v="${esc(v)}">${esc(v)}</button>`).join('');
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('variety').value=b.dataset.v==='Other'?'':b.dataset.v;markChips();if(b.dataset.v==='Other')$('variety').focus()});
+$('variety').addEventListener('input',markChips);
+function markChips(){const v=$('variety').value.trim();for(const b of $('chips').children)b.setAttribute('aria-pressed',String(b.dataset.v===v))}
+$('variety').value=store.get('treeTagLastVariety','');markChips();
+
+/* GPS: keep the most accurate reading since the last save */
+function showFix(){
+  if(!fix){$('locMain').innerHTML='<b>No location yet</b>';$('save').disabled=true;$('best').textContent='';return}
+  $('locMain').innerHTML=`<b>${fix.lat.toFixed(6)}, ${fix.lng.toFixed(6)}</b>`;
+  const a=fix.acc;
+  $('locAcc').className='acc '+(a==null?'':a<=6?'good':'bad');
+  $('locAcc').textContent=fix.src==='gps'?(a<=6?`Accurate to about ${Math.round(a)} m. Good to save.`:`Accurate to about ${Math.round(a)} m. Stand still a few seconds, it will improve.`):'Pasted coordinates';
+  $('save').disabled=false;
+}
+function startGps(){
+  if(!('geolocation' in navigator)){gpsFail({code:0});return}
+  $('locAcc').className='acc';$('locAcc').textContent='Finding you… keep the phone still.';
+  if(watch!=null)navigator.geolocation.clearWatch(watch);
+  watch=navigator.geolocation.watchPosition(p=>{
+    const c={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy,src:'gps',t:Date.now()};
+    if(!best||c.acc<=best.acc||Date.now()-best.t>60000)best=c;
+    fix=best;showFix();
+    $('best').textContent=`Live ${Math.round(c.acc)} m`;
+    $('gpsBtn').textContent='GPS on';
+  },gpsFail,{enableHighAccuracy:true,maximumAge:0,timeout:30000});
+}
+function gpsFail(e){
+  $('locAcc').className='acc bad';
+  $('locAcc').textContent=e&&e.code===1?'Location was blocked. Allow location for this site in your browser settings, then tap Start GPS again.':e&&e.code===3?'Still searching for GPS. Move away from heavy cover, or tap Start GPS again.':'Could not get GPS on this phone. Paste coordinates instead.';
+  $('gpsBtn').textContent='Start GPS';
+}
+$('gpsBtn').addEventListener('click',startGps);
+function parseCoords(t){
+  t=t.trim();
+  let m=t.match(/@(-?\d+\.\d+),\s*(-?\d+\.\d+)/)||t.match(/[?&](?:q|ll|query|center)=(-?\d+\.\d+)(?:,|%2C)\s*(-?\d+\.\d+)/i)||t.match(/(-?\d{1,2}\.\d+)\s*[, ]\s*(-?\d{1,3}\.\d+)/);
+  if(m){const lat=+m[1],lng=+m[2];if(Math.abs(lat)<=90&&Math.abs(lng)<=180)return{lat,lng}}
+  return null;
+}
+$('paste').addEventListener('input',()=>{
+  const c=parseCoords($('paste').value);
+  if(c){fix={...c,acc:null,src:'pasted'};showFix()}
+  else if($('paste').value.trim()){fix=null;showFix();$('locAcc').className='acc bad';$('locAcc').textContent='Could not read those coordinates. They should look like 5.2950, 100.2010.'}
+});
+
+/* save */
+const say=(el,t,bad)=>{$(el).textContent=t;$(el).className='msg '+(bad?'bad':'good')};
+$('save').addEventListener('click',()=>{
+  if(!fix)return;
+  const tag=$('tag').value.trim(),variety=$('variety').value.trim(),who=$('who').value.trim();
+  if(!tag){say('msg','Give the tree a number or name first.',true);$('tag').focus();return}
+  for(const t of trees.values())if(t.id!==editing&&t.tag.toLowerCase()===tag.toLowerCase()){say('msg',`“${tag}” is already used${t.who?' by '+t.who:''}. Pick another number.`,true);return}
+  const old=editing?trees.get(editing):null;
+  const id=old?old.id:('t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
+  trees.set(id,{id,tag,variety,lot:$('lot').value.trim(),notes:$('notes').value.trim(),lat:+fix.lat.toFixed(7),lng:+fix.lng.toFixed(7),acc:fix.acc==null?null:Math.round(fix.acc*10)/10,src:fix.src,at:old?old.at:Date.now(),who:old?old.who:who});
+  persist();store.set('treeTagLastVariety',variety);store.set('treeTagWho',who);
+  say('msg',`Saved ${tag}. Walk to the next tree.`);
+  const m=tag.match(/^(.*?)(\d+)$/);
+  editing=null;$('save').textContent='Save tree';$('tag').value=old?'':(m?m[1]+String(+m[2]+1).padStart(m[2].length,'0'):'');$('notes').value='';$('paste').value='';
+  best=null;fix=null;showFix();
+  if(watch!=null){$('locAcc').className='acc';$('locAcc').textContent='Waiting for a fresh reading at the next tree…'}
+  render();
+});
+
+/* list */
+$('q').addEventListener('input',render);
+$('rows').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const t=trees.get(b.dataset.id);if(!t)return;
+  if(b.dataset.a==='edit'){
+    editing=t.id;$('tag').value=t.tag;$('variety').value=t.variety;markChips();$('lot').value=t.lot||'';$('notes').value=t.notes||'';
+    fix={lat:t.lat,lng:t.lng,acc:t.acc,src:t.src};showFix();$('save').textContent='Update '+t.tag;$('tag').scrollIntoView({behavior:'smooth',block:'center'});
+  }else if(b.dataset.a==='del'){
+    if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap to confirm';setTimeout(()=>{b.dataset.sure='';b.textContent='Delete'},4000);return}
+    trees.delete(t.id);persist();render();
+  }
+});
+const list=()=>[...trees.values()].sort((a,b)=>b.at-a.at);
+function fmtAt(ms){const d=new Date(ms);return d.toLocaleDateString(undefined,{day:'numeric',month:'short'})+' '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})}
+function render(){
+  const all=list(),q=$('q').value.trim().toLowerCase();
+  const show=q?all.filter(t=>[t.tag,t.variety,t.lot,t.notes,t.who].join(' ').toLowerCase().includes(q)):all;
+  $('count').textContent=`${all.length} tree${all.length===1?'':'s'} tagged`;
+  $('empty').hidden=show.length>0;$('empty').textContent=all.length?'No trees match that search.':'No trees yet. Tag the first one above.';
+  $('rows').innerHTML=show.map(t=>`<tr><td><b>${esc(t.tag)}</b>${t.notes?`<div class="help">${esc(t.notes)}</div>`:''}</td><td><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${colOf(t.variety)};margin-right:6px"></i>${esc(t.variety||'—')}</td><td>${esc(t.lot||'')}</td><td class="n">${esc(Number(t.lat).toFixed(6))}</td><td class="n">${esc(Number(t.lng).toFixed(6))}</td><td class="n">${t.acc==null||t.acc===''?esc(t.src||'—'):esc(Math.round(t.acc))+' m'}</td><td>${esc(fmtAt(t.at))}${t.who?`<div class="help">${esc(t.who)}</div>`:''}</td><td><div class="row"><button class="mini" data-a="edit" data-id="${esc(t.id)}">Edit</button><button class="mini" data-a="del" data-id="${esc(t.id)}">Delete</button></div></td></tr>`).join('');
+  const used=[...new Set(all.map(t=>t.variety||'Other'))];
+  $('legend').innerHTML=used.map(v=>`<span><i style="background:${colOf(v)}"></i>${esc(v)}</span>`).join('');
+  draw();
+}
+
+/* map */
+const svg=$('map');
+function draw(){
+  const W=svg.clientWidth,H=svg.clientHeight,pts=list();
+  if(!pts.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".5" font-size="15">Tagged trees appear here</text>`;return}
+  let a0=Math.min(...pts.map(p=>p.lat)),a1=Math.max(...pts.map(p=>p.lat)),o0=Math.min(...pts.map(p=>p.lng)),o1=Math.max(...pts.map(p=>p.lng));
+  const k=Math.cos((a0+a1)/2*Math.PI/180),minSpan=0.0003;
+  let spanX=(o1-o0)*k,spanY=a1-a0;
+  if(spanX<minSpan){const c=(o0+o1)/2;o0=c-minSpan/2/k;o1=c+minSpan/2/k;spanX=minSpan}
+  if(spanY<minSpan){const c=(a0+a1)/2;a0=c-minSpan/2;a1=c+minSpan/2;spanY=minSpan}
+  const pad=44,s=Math.min((W-2*pad)/spanX,(H-2*pad)/spanY),ox=(W-spanX*s)/2,oy=(H-spanY*s)/2;
+  const X=g=>ox+(g-o0)*k*s,Y=l=>oy+(a1-l)*s,m=s/111320;
+  const bar=[10,20,50,100,200,500,1000].find(v=>v*m>50)||1000,showLab=W>520&&pts.length<=120;
+  svg.innerHTML=`<line x1="${W-24}" y1="16" x2="${W-24}" y2="40" stroke="currentColor" stroke-width="2" opacity=".35"/><text x="${W-24}" y="58" text-anchor="middle" font-size="13" fill="currentColor" opacity=".6">N</text>`+
+   `<g fill="currentColor" opacity=".6" font-size="13"><line x1="16" y1="${H-16}" x2="${16+bar*m}" y2="${H-16}" stroke="currentColor" stroke-width="2"/><text x="16" y="${H-22}">${bar} m</text></g>`+
+   pts.map(p=>`<g><circle cx="${X(p.lng).toFixed(1)}" cy="${Y(p.lat).toFixed(1)}" r="7" fill="${colOf(p.variety)}" stroke="#fff" stroke-width="1.5"><title>${esc(p.tag)} ${esc(p.variety)}</title></circle>${showLab?`<text x="${(X(p.lng)+10).toFixed(1)}" y="${(Y(p.lat)+4).toFixed(1)}" font-size="13" fill="currentColor">${esc(p.tag)}</text>`:''}</g>`).join('');
+}
+const mapRO=new ResizeObserver(draw);mapRO.observe(svg);
+
+/* export */
+const HEAD=['id','tree','variety','lot','latitude','longitude','accuracy_m','source','notes','tagged_by','added'];
+function csv(){const q=v=>{v=String(v??'');return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  return '﻿'+[HEAD.join(',')].concat(list().map(t=>[t.id,t.tag,t.variety,t.lot,t.lat,t.lng,t.acc??'',t.src,t.notes,t.who,new Date(t.at).toISOString()].map(q).join(','))).join('\r\n')}
+function kml(){const x=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>Tagged trees</name>\n`+list().map(t=>`<Placemark><name>${x(t.tag)}</name><description>${x([t.variety,t.lot?'Lot '+t.lot:'',t.notes,t.who?'Tagged by '+t.who:''].filter(Boolean).join(' | '))}</description><Point><coordinates>${t.lng},${t.lat},0</coordinates></Point></Placemark>`).join('\n')+`\n</Document></kml>`}
+const stamp=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fname=ext=>{const w=$('who').value.trim().replace(/[^\w-]+/g,'-').replace(/^-|-$/g,'');return `trees-${w?w+'-':''}${stamp()}.${ext}`};
+function dl(name,text,type){const u=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+$('dlCsv').addEventListener('click',()=>dl(fname('csv'),csv(),'text/csv'));
+$('dlKml').addEventListener('click',()=>dl(fname('kml'),kml(),'application/vnd.google-earth.kml+xml'));
+$('cpCsv').addEventListener('click',async e=>{const b=e.currentTarget,o=b.textContent;try{await navigator.clipboard.writeText(csv().slice(1));b.textContent='Copied'}catch(err){b.textContent='Copy blocked'}setTimeout(()=>b.textContent=o,1800)});
+$('share').addEventListener('click',async()=>{
+  if(!trees.size){say('msg2','There are no trees to send yet.',true);return}
+  const f=new File([csv()],fname('csv'),{type:'text/csv'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){
+    try{await navigator.share({files:[f],title:'Tagged trees',text:`${trees.size} tagged trees`});say('msg2','Shared.')}catch(e){if(e.name!=='AbortError')say('msg2','Sharing failed. Use Download CSV and attach the file instead.',true)}
+  }else{dl(f.name,csv(),'text/csv');say('msg2','This browser cannot share files, so the CSV was downloaded. Attach it to a WhatsApp message or email.')}
+});
+
+/* import */
+function parseCsv(txt){
+  txt=txt.replace(/^﻿/,'');const rows=[];let r=[],v='',q=false;
+  for(let i=0;i<txt.length;i++){const c=txt[i];
+    if(q){if(c==='"'){if(txt[i+1]==='"'){v+='"';i++}else q=false}else v+=c}
+    else if(c==='"')q=true;else if(c===','){r.push(v);v=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&txt[i+1]==='\n')i++;r.push(v);rows.push(r);r=[];v=''}else v+=c}
+  if(v||r.length){r.push(v);rows.push(r)}
+  const h=(rows.shift()||[]).map(s=>s.trim().toLowerCase());const ix=n=>h.indexOf(n);
+  return rows.filter(r=>r.length>1).map(r=>{const g=n=>ix(n)>=0?(r[ix(n)]||'').trim():'';const acc=g('accuracy_m');
+    return{id:g('id'),tag:g('tree')||g('name'),variety:g('variety'),lot:g('lot'),lat:+g('latitude'),lng:+g('longitude'),acc:acc===''?null:+acc,src:g('source')||'imported',notes:g('notes'),who:g('tagged_by'),at:Date.parse(g('added'))||Date.now()}});
+}
+function parseKml(txt){
+  const doc=new DOMParser().parseFromString(txt,'application/xml');
+  return [...doc.getElementsByTagName('Placemark')].map(p=>{const c=(p.getElementsByTagName('coordinates')[0]?.textContent||'').trim().split(',');
+    return{id:'',tag:(p.getElementsByTagName('name')[0]?.textContent||'').trim(),variety:'',lot:'',lat:+c[1],lng:+c[0],acc:null,src:'imported',notes:(p.getElementsByTagName('description')[0]?.textContent||'').trim(),who:'',at:Date.now()}});
+}
+$('imp').addEventListener('change',async e=>{
+  let added=0,updated=0,skipped=0;
+  for(const f of e.target.files){
+    let txt='';try{txt=await f.text()}catch(err){continue}
+    const recs=/\.kml$/i.test(f.name)||/<kml/i.test(txt.slice(0,500))?parseKml(txt):parseCsv(txt);
+    for(const r of recs){
+      if(!r.tag||!isFinite(r.lat)||!isFinite(r.lng)||Math.abs(r.lat)>90||Math.abs(r.lng)>180){skipped++;continue}
+      const same=[...trees.values()].find(t=>(r.id&&t.id===r.id)||(Math.abs(t.lat-r.lat)<1e-6&&Math.abs(t.lng-r.lng)<1e-6&&t.tag===r.tag));
+      if(same){skipped++;continue}
+      if(!r.id)r.id='i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+      if(trees.has(r.id))updated++;else added++;
+      trees.set(r.id,r);
+    }
+  }
+  e.target.value='';persist();render();
+  say('msg2',`Added ${added} tree${added===1?'':'s'}${skipped?`, skipped ${skipped} already in your list or unreadable`:''}.`);
+  const tags={};for(const t of trees.values()){const k=t.tag.toLowerCase();tags[k]=(tags[k]||0)+1}
+  const dup=Object.keys(tags).filter(k=>tags[k]>1);
+  if(dup.length)say('msg2',$('msg2').textContent+` Note: ${dup.length} tree number${dup.length>1?'s are':' is'} used twice (${dup.slice(0,5).join(', ')}). Edit one of each.`,true);
+});
+
+render();
+}
+</script>
+</body>
+</html>
