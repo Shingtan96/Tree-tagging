@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>果园树木定位</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f6b35">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="果树定位">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: practical field tool, calm and outdoorsy, big thumbs-first controls.
@@ -70,7 +77,8 @@ td .mini{min-height:36px;padding:4px 10px;font-size:14px}
 <header>
   <h1>果树定位标记</h1>
   <p>站在树旁，等 GPS 稳定后选择品种，然后保存。树号可以不填。完成后，把你的清单发给园主。</p>
-  <span class="count" id="count">0 trees tagged</span>
+  <div class="row" style="margin-top:12px"><span class="count" id="count" style="margin-top:0">已标记 0 棵树</span><button id="install" type="button" hidden style="background:#fff;color:#1f6b35;border-color:transparent">安装到手机</button></div>
+  <p id="iosHint" hidden style="font-size:14px">在 iPhone 上安装：用 Safari 打开本页，点“分享”按钮，再选“添加到主屏幕”。</p>
 </header>
 <main>
   <section class="card" aria-labelledby="capH">
@@ -327,6 +335,17 @@ $('imp').addEventListener('change',async e=>{
   const dup=Object.keys(tags).filter(k=>tags[k]>1);
   if(dup.length)say('msg2',$('msg2').textContent+` 注意：有 ${dup.length} 个树号重复（${dup.slice(0,5).join('、')}），请修改其中一个。`,true);
 });
+
+/* installable app */
+let deferred=null;
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(!standalone)$('install').hidden=false});
+$('install').addEventListener('click',async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$('install').hidden=true});
+window.addEventListener('appinstalled',()=>{$('install').hidden=true});
+if(!standalone&&/iphone|ipad|ipod/i.test(navigator.userAgent))$('iosHint').hidden=false;
+if('serviceWorker' in navigator&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname))){
+  try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+}
 
 render();
 }
